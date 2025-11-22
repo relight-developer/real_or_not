@@ -1,0 +1,459 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI图像鉴别系统</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            max-width: 800px;
+            width: 100%;
+            padding: 40px;
+        }
+
+        h1 {
+            text-align: center;
+            color: #333;
+            margin-bottom: 10px;
+            font-size: 2.5em;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #666;
+            margin-bottom: 30px;
+            font-size: 1.1em;
+        }
+
+        .status {
+            text-align: center;
+            padding: 10px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            font-weight: bold;
+        }
+
+        .status.loaded {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        .status.not-loaded {
+            background: #f8d7da;
+            color: #721c24;
+        }
+
+        .upload-area {
+            border: 3px dashed #667eea;
+            border-radius: 15px;
+            padding: 50px;
+            text-align: center;
+            background: #f8f9ff;
+            transition: all 0.3s;
+            cursor: pointer;
+            margin-bottom: 30px;
+        }
+
+        .upload-area:hover {
+            border-color: #764ba2;
+            background: #f0f2ff;
+        }
+
+        .upload-area.dragover {
+            border-color: #764ba2;
+            background: #e8ebff;
+            transform: scale(1.02);
+        }
+
+        .upload-icon {
+            font-size: 60px;
+            color: #667eea;
+            margin-bottom: 20px;
+        }
+
+        .upload-text {
+            font-size: 1.2em;
+            color: #555;
+            margin-bottom: 10px;
+        }
+
+        .upload-hint {
+            color: #999;
+            font-size: 0.9em;
+        }
+
+        #fileInput {
+            display: none;
+        }
+
+        .btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 15px 40px;
+            border-radius: 30px;
+            font-size: 1.1em;
+            cursor: pointer;
+            transition: all 0.3s;
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+            display: inline-block;
+            margin: 10px;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 7px 20px rgba(102, 126, 234, 0.6);
+        }
+
+        .btn:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+            box-shadow: none;
+        }
+
+        .result-container {
+            display: none;
+            margin-top: 30px;
+            padding: 30px;
+            background: #f8f9ff;
+            border-radius: 15px;
+        }
+
+        .result-image {
+            width: 100%;
+            max-width: 400px;
+            border-radius: 10px;
+            margin: 20px auto;
+            display: block;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+        }
+
+        .result-info {
+            text-align: center;
+            margin-top: 20px;
+        }
+
+        .prediction {
+            font-size: 2em;
+            font-weight: bold;
+            margin: 20px 0;
+            padding: 20px;
+            border-radius: 10px;
+        }
+
+        .prediction.real {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        .prediction.fake {
+            background: #f8d7da;
+            color: #721c24;
+        }
+
+        .confidence {
+            font-size: 1.3em;
+            color: #555;
+            margin: 10px 0;
+        }
+
+        .probabilities {
+            display: flex;
+            justify-content: space-around;
+            margin-top: 20px;
+        }
+
+        .prob-item {
+            flex: 1;
+            padding: 15px;
+            margin: 0 10px;
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+        }
+
+        .prob-label {
+            font-size: 0.9em;
+            color: #888;
+            margin-bottom: 5px;
+        }
+
+        .prob-value {
+            font-size: 1.5em;
+            font-weight: bold;
+            color: #667eea;
+        }
+
+        .loading {
+            display: none;
+            text-align: center;
+            margin: 20px 0;
+        }
+
+        .spinner {
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #667eea;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .error {
+            background: #f8d7da;
+            color: #721c24;
+            padding: 15px;
+            border-radius: 10px;
+            margin: 20px 0;
+            display: none;
+        }
+
+        .footer {
+            text-align: center;
+            margin-top: 30px;
+            color: #999;
+            font-size: 0.9em;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🔍 AI图像鉴别系统</h1>
+        <p class="subtitle">基于深度学习的图像真伪识别</p>
+
+        <div id="modelStatus" class="status {% if model_loaded %}loaded{% else %}not-loaded{% endif %}">
+            {% if model_loaded %}
+            ✓ 模型已加载就绪
+            {% else %}
+            ⚠ 模型未加载，部分功能不可用
+            {% endif %}
+        </div>
+
+        <div class="upload-area" id="uploadArea">
+            <div class="upload-icon">📸</div>
+            <div class="upload-text">点击或拖拽图片到此处上传</div>
+            <div class="upload-hint">支持 JPG, PNG, JPEG, BMP 格式</div>
+            <input type="file" id="fileInput" accept="image/*">
+        </div>
+
+        <div style="text-align: center;">
+            <button class="btn" id="uploadBtn">选择图片</button>
+            <button class="btn" id="predictBtn" disabled>开始鉴别</button>
+        </div>
+
+        <div class="loading" id="loading">
+            <div class="spinner"></div>
+            <p>正在分析图片...</p>
+        </div>
+
+        <div class="error" id="error"></div>
+
+        <div class="result-container" id="resultContainer">
+            <h2 style="text-align: center; color: #333; margin-bottom: 20px;">鉴别结果</h2>
+            
+            <img id="resultImage" class="result-image" src="" alt="上传的图片">
+            
+            <div class="result-info">
+                <div id="predictionResult" class="prediction">
+                    <span id="predictionLabel"></span>
+                </div>
+                
+                <div class="confidence">
+                    置信度: <strong id="confidenceValue"></strong>
+                </div>
+                
+                <div class="probabilities">
+                    <div class="prob-item">
+                        <div class="prob-label">真实图片</div>
+                        <div class="prob-value" id="probReal">--</div>
+                    </div>
+                    <div class="prob-item">
+                        <div class="prob-label">AI生成</div>
+                        <div class="prob-value" id="probFake">--</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="footer">
+            © 2024 机器学习课程实践项目
+        </div>
+    </div>
+
+    <script>
+        let selectedFile = null;
+
+        // 元素引用
+        const uploadArea = document.getElementById('uploadArea');
+        const fileInput = document.getElementById('fileInput');
+        const uploadBtn = document.getElementById('uploadBtn');
+        const predictBtn = document.getElementById('predictBtn');
+        const loading = document.getElementById('loading');
+        const error = document.getElementById('error');
+        const resultContainer = document.getElementById('resultContainer');
+
+        // 上传区域点击事件
+        uploadArea.addEventListener('click', () => {
+            fileInput.click();
+        });
+
+        uploadBtn.addEventListener('click', () => {
+            fileInput.click();
+        });
+
+        // 文件选择事件
+        fileInput.addEventListener('change', (e) => {
+            handleFile(e.target.files[0]);
+        });
+
+        // 拖拽事件
+        uploadArea.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            uploadArea.classList.add('dragover');
+        });
+
+        uploadArea.addEventListener('dragleave', () => {
+            uploadArea.classList.remove('dragover');
+        });
+
+        uploadArea.addEventListener('drop', (e) => {
+            e.preventDefault();
+            uploadArea.classList.remove('dragover');
+            handleFile(e.dataTransfer.files[0]);
+        });
+
+        // 处理文件
+        function handleFile(file) {
+            if (!file) return;
+
+            // 检查文件类型
+            if (!file.type.startsWith('image/')) {
+                showError('请上传图片文件');
+                return;
+            }
+
+            selectedFile = file;
+            uploadArea.querySelector('.upload-text').textContent = '已选择: ' + file.name;
+            predictBtn.disabled = false;
+            hideError();
+            hideResult();
+        }
+
+        // 预测按钮点击事件
+        predictBtn.addEventListener('click', async () => {
+            if (!selectedFile) {
+                showError('请先选择图片');
+                return;
+            }
+
+            // 显示加载状态
+            showLoading();
+            hideError();
+            hideResult();
+
+            // 创建表单数据
+            const formData = new FormData();
+            formData.append('file', selectedFile);
+
+            try {
+                // 发送请求
+                const response = await fetch('/predict', {
+                    method: 'POST',
+                    body: formData
+                });
+
+                const data = await response.json();
+
+                if (response.ok) {
+                    displayResult(data);
+                } else {
+                    showError(data.error || '预测失败');
+                }
+            } catch (err) {
+                showError('网络错误: ' + err.message);
+            } finally {
+                hideLoading();
+            }
+        });
+
+        // 显示结果
+        function displayResult(data) {
+            // 显示图片
+            document.getElementById('resultImage').src = data.image;
+
+            // 显示预测结果
+            const predictionDiv = document.getElementById('predictionResult');
+            const predictionLabel = document.getElementById('predictionLabel');
+            
+            if (data.prediction === 'Real') {
+                predictionLabel.textContent = '✓ 真实图片';
+                predictionDiv.className = 'prediction real';
+            } else {
+                predictionLabel.textContent = '⚠ AI生成图片';
+                predictionDiv.className = 'prediction fake';
+            }
+
+            // 显示置信度
+            document.getElementById('confidenceValue').textContent = 
+                (data.confidence * 100).toFixed(2) + '%';
+
+            // 显示概率
+            document.getElementById('probReal').textContent = 
+                (data.probabilities.real * 100).toFixed(2) + '%';
+            document.getElementById('probFake').textContent = 
+                (data.probabilities.fake * 100).toFixed(2) + '%';
+
+            // 显示结果容器
+            resultContainer.style.display = 'block';
+            resultContainer.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        }
+
+        // 辅助函数
+        function showLoading() {
+            loading.style.display = 'block';
+        }
+
+        function hideLoading() {
+            loading.style.display = 'none';
+        }
+
+        function showError(message) {
+            error.textContent = '❌ ' + message;
+            error.style.display = 'block';
+        }
+
+        function hideError() {
+            error.style.display = 'none';
+        }
+
+        function hideResult() {
+            resultContainer.style.display = 'none';
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,196 @@
+# ===========================
+# Python
+# ===========================
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+
+# Virtual environments
+env/
+venv/
+ENV/
+env.bak/
+venv.bak/
+
+# Distribution / packaging
+build/
+develop-eggs/
+dist/
+downloads/
+eggs/
+.eggs/
+lib/
+lib64/
+parts/
+sdist/
+var/
+wheels/
+pip-wheel-metadata/
+share/python-wheels/
+*.egg-info/
+.installed.cfg
+*.egg
+MANIFEST
+
+# PyInstaller
+*.manifest
+*.spec
+
+# Unit test / coverage reports
+htmlcov/
+.tox/
+.nox/
+.coverage
+.coverage.*
+.cache
+nosetests.xml
+coverage.xml
+*.cover
+*.log
+.pytest_cache/
+
+# ===========================
+# 深度学习框架
+# ===========================
+# PyTorch
+*.pth
+*.pt
+*.ckpt
+checkpoint/
+
+# TensorFlow
+*.h5
+*.pb
+saved_model/
+
+# 其他模型格式
+*.pkl
+*.pickle
+*.joblib
+*.onnx
+
+# ===========================
+# Jupyter Notebook
+# ===========================
+.ipynb_checkpoints
+*.ipynb_checkpoints/
+
+# ===========================
+# IDE 和编辑器
+# ===========================
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+.spyderproject
+.spyproject
+.ropeproject
+*.sublime-workspace
+*.sublime-project
+
+# ===========================
+# 项目特定 - 数据
+# ===========================
+# 原始数据集（过大，不提交）
+data/train/
+data/val/
+data/test/
+data/*.zip
+data/*.tar.gz
+
+# 临时数据
+temp_data/
+tmp/
+*.tmp
+
+# 保留数据目录结构的占位符文件
+!data/.gitkeep
+!data/train/.gitkeep
+!data/val/.gitkeep
+!data/test/.gitkeep
+
+# ===========================
+# 项目特定 - 模型
+# ===========================
+# 训练好的模型权重
+models/saved_models/*.pth
+models/saved_models/*.pt
+models/saved_models/*.ckpt
+
+# 保留模型目录
+!models/saved_models/.gitkeep
+
+# ===========================
+# 项目特定 - 结果
+# ===========================
+# 训练和测试结果
+results/*.png
+results/*.jpg
+results/*.json
+results/*.csv
+
+# 日志文件
+logs/
+runs/
+tensorboard_logs/
+*.log
+
+# 保留结果目录
+!results/.gitkeep
+
+# ===========================
+# Web 应用
+# ===========================
+# 用户上传的文件
+uploads/
+web_app/uploads/
+web_app/static/uploads/
+
+# Flask
+instance/
+.webassets-cache
+.env
+.flaskenv
+
+# ===========================
+# 系统文件
+# ===========================
+# macOS
+.DS_Store
+.AppleDouble
+.LSOverride
+
+# Windows
+Thumbs.db
+Thumbs.db:encryptable
+ehthumbs.db
+ehthumbs_vista.db
+*.stackdump
+[Dd]esktop.ini
+
+# Linux
+.directory
+.Trash-*
+
+# ===========================
+# 其他
+# ===========================
+# 压缩文件（通常较大）
+*.zip
+*.tar.gz
+*.rar
+*.7z
+
+# 配置文件（可能包含敏感信息）
+config_local.py
+secrets.json
+.env.local
+.env.*.local
+
+# 备份文件
+*.bak
+*.backup
+*~
