@@ -12,12 +12,9 @@ import io
 import base64
 from werkzeug.utils import secure_filename
 
-# 添加项目根目录到路径
-sys.path.append(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-
-from models.cnn_model import get_model
-from models.fft_enhanced_model import get_fft_model
-from utils.data_loader import get_single_image_transform
+from ..models.cnn_model import get_model
+from ..models.fft_enhanced_model import get_fft_model
+from ..utils.data_loader import get_single_image_transform
 
 app = Flask(__name__)
 app.config['MAX_CONTENT_LENGTH'] = 16 * 1024 * 1024  # 最大上传16MB
@@ -207,7 +204,7 @@ def model_status():
 
 if __name__ == '__main__':
     # 检查是否有默认模型
-    default_model_path = '../models/saved_models/best_fft_enhanced_resnet18.pth'
+    default_model_path = os.path.join(os.path.dirname(__file__), '..', 'models', 'saved_models', 'best_fft_enhanced_resnet18.pth')
     if os.path.exists(default_model_path):
         print("加载默认模型...")
         load_model(default_model_path)

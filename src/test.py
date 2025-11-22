@@ -8,13 +8,13 @@ import os
 import torch
 import json
 
-from models.cnn_model import get_model
-from models.fft_enhanced_model import get_fft_model
-from utils.data_loader import get_data_loaders
-from utils.evaluation import (
-    evaluate_model, 
-    print_evaluation_report, 
-    plot_confusion_matrix, 
+from .models.cnn_model import get_model
+from .models.fft_enhanced_model import get_fft_model
+from .utils.data_loader import get_data_loaders
+from .utils.evaluation import (
+    evaluate_model,
+    print_evaluation_report,
+    plot_confusion_matrix,
     plot_roc_curve,
     analyze_misclassifications
 )
@@ -67,7 +67,7 @@ def test_model(args):
     print("\n加载测试数据...")
     if args.test_dir:
         # 使用指定的测试目录
-        from utils.data_loader import ImageDataset, get_single_image_transform
+        from .utils.data_loader import ImageDataset, get_single_image_transform
         from torch.utils.data import DataLoader
         
         test_dataset = ImageDataset(

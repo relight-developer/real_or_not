@@ -12,10 +12,10 @@ from torch.optim.lr_scheduler import ReduceLROnPlateau, CosineAnnealingLR
 from tqdm import tqdm
 import json
 
-from models.cnn_model import get_model
-from models.fft_enhanced_model import get_fft_model
-from utils.data_loader import get_data_loaders
-from utils.evaluation import evaluate_model, print_evaluation_report, plot_training_history
+from .models.cnn_model import get_model
+from .models.fft_enhanced_model import get_fft_model
+from .utils.data_loader import get_data_loaders
+from .utils.evaluation import evaluate_model, print_evaluation_report, plot_training_history
 
 
 def train_one_epoch(model, train_loader, criterion, optimizer, device, epoch):
@@ -96,7 +96,7 @@ def train(args):
     print(f"使用设备: {device}")
     
     # 创建保存目录
-    os.makedirs('models/saved_models', exist_ok=True)
+    os.makedirs('src/models/saved_models', exist_ok=True)
     os.makedirs('results', exist_ok=True)
     
     # 加载数据
@@ -138,7 +138,7 @@ def train(args):
     
     # 学习率调度器
     if args.scheduler == 'plateau':
-        scheduler = ReduceLROnPlateau(optimizer, mode='min', factor=0.5, patience=5, verbose=True)
+        scheduler = ReduceLROnPlateau(optimizer, mode='min', factor=0.5, patience=5)
     elif args.scheduler == 'cosine':
         scheduler = CosineAnnealingLR(optimizer, T_max=args.epochs, eta_min=1e-6)
     else:
@@ -153,7 +153,7 @@ def train(args):
     }
     
     best_val_acc = 0.0
-    best_model_path = f'models/saved_models/best_{args.model}_{args.backbone}.pth'
+    best_model_path = f'src/models/saved_models/best_{args.model}_{args.backbone}.pth'
     
     print("\n开始训练...")
     print("="*60)
@@ -200,7 +200,7 @@ def train(args):
         
         # 定期保存检查点
         if epoch % args.save_freq == 0:
-            checkpoint_path = f'models/saved_models/checkpoint_epoch_{epoch}.pth'
+            checkpoint_path = f'src/models/saved_models/checkpoint_epoch_{epoch}.pth'
             torch.save({
                 'epoch': epoch,
                 'model_state_dict': model.state_dict(),
