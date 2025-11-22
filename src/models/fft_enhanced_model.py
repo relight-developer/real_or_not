@@ -6,7 +6,7 @@ FFT增强模型
 import torch
 import torch.nn as nn
 import torchvision.models as models
-from utils.fft_preprocessing import compute_fft_features
+from ..utils.fft_preprocessing import compute_fft_features
 
 
 class FFTEnhancedClassifier(nn.Module):

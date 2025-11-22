@@ -73,11 +73,14 @@ def print_evaluation_report(metrics):
     
     # 详细分类报告
     print("\n详细分类报告:")
-    print(classification_report(
-        metrics['labels'], 
-        metrics['predictions'],
-        target_names=['Real', 'Fake']
-    ))
+    try:
+        print(classification_report(
+            metrics['labels'],
+            metrics['predictions'],
+            target_names=['Real', 'Fake']
+        ))
+    except ValueError as e:
+        print(f"无法生成分类报告: {e}")
 
 
 def plot_confusion_matrix(metrics, save_path=None):

@@ -9,9 +9,9 @@ from PIL import Image
 import numpy as np
 import os
 
-from models.cnn_model import get_model
-from models.fft_enhanced_model import get_fft_model
-from utils.data_loader import get_single_image_transform
+from .models.cnn_model import get_model
+from .models.fft_enhanced_model import get_fft_model
+from .utils.data_loader import get_single_image_transform
 
 
 def predict_single_image(model, image_path, device, transform):
